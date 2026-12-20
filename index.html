@@ -33,7 +33,7 @@
     --bn:'Hind Siliguri','Rajdhani',sans-serif;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:hidden}
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font-family:var(--ui);font-size:16px;line-height:1.45;
@@ -42,7 +42,7 @@
   ::selection{background:rgba(34,211,238,.35)}
 
   /* ---------- ambient background ---------- */
-  .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;max-width:100vw}
   .bg-fx canvas{position:absolute;inset:0;width:100%;height:100%}
   .bg-grid{
     position:absolute;inset:0;
@@ -593,15 +593,108 @@
   .step-state[data-state="done"]{color:var(--green);border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.07)}
   .step-state[data-state="failed"]{color:var(--rose);border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.07)}
 
+  /* ---------- voice screen agent ---------- */
+  .screen-agent{margin-top:12px;transition:border-color .25s, box-shadow .25s}
+  .screen-agent.live-mode{border-color:rgba(251,113,133,.65);box-shadow:0 0 22px rgba(251,113,133,.18),inset 0 0 18px rgba(251,113,133,.05)}
+  .screen-agent.live-mode .panel-h{color:#fecdd3}
+  .screen-agent.live-mode .panel-h::before{background:var(--rose)}
+  .sa-mode-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:2px 9px;color:var(--green);border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+  .screen-agent.live-mode .sa-mode-tag{color:#fecdd3;border-color:rgba(251,113,133,.65);background:rgba(251,113,133,.14);animation:blink 1.2s infinite}
+  .sa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+  .sa-desc{font-family:var(--bn);font-size:14px;color:var(--muted);line-height:1.6;margin:0}
+  .sa-desc b{color:var(--cyan-hot);font-weight:600}
+  .sa-banner{margin-top:12px;padding:11px 13px;font-family:var(--bn);font-size:14px;line-height:1.55;
+    border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.07);color:#fde68a}
+  .sa-banner.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.06);color:#a7f3d0}
+  .sa-banner.fail{border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.07);color:#fecdd3}
+  .sa-status[hidden]{display:none}
+  .sa-status{margin-top:12px;display:grid;gap:5px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    border:1px dashed var(--line);padding:10px 12px;background:rgba(6,13,24,.5)}
+  .sa-status div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .sa-status b{color:var(--cyan-hot);font-weight:400;text-align:right;overflow-wrap:anywhere}
+  .sa-status b.bad{color:var(--rose)}
+  .sa-status b.good{color:var(--green)}
+  .sa-label{display:block;margin-top:16px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--faint)}
+  .sa-mode-row{display:flex;gap:9px;margin-top:8px;flex-wrap:wrap}
+  .sa-mode-btn{flex:1;min-width:140px;padding:12px 10px;cursor:pointer;text-align:center;
+    font-family:var(--bn);font-weight:700;font-size:15px;color:var(--muted);
+    border:1px solid var(--line);background:rgba(8,16,29,.7);transition:all .2s;
+    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+  .sa-mode-btn small{display:block;font-weight:500;font-size:12.5px;margin-top:2px;color:var(--faint)}
+  .sa-mode-btn.active-dry{border-color:var(--green);color:#a7f3d0;background:rgba(52,211,153,.12);box-shadow:0 0 16px rgba(52,211,153,.25)}
+  .sa-mode-btn.active-dry small{color:#6ee7b7}
+  .sa-mode-btn.active-live{border-color:var(--rose);color:#fecdd3;background:rgba(251,113,133,.16);box-shadow:0 0 18px rgba(251,113,133,.35)}
+  .sa-mode-btn.active-live small{color:#fda4af}
+  .sa-mode-note{margin-top:9px;font-family:var(--bn);font-size:13.5px;color:#a7f3d0;line-height:1.5}
+  .screen-agent.live-mode .sa-mode-note{color:#fecdd3;font-weight:600}
+  .sa-cmd-row{display:flex;gap:9px;margin-top:8px;align-items:stretch}
+  .sa-input{flex:1;min-width:0;background:rgba(10,20,36,.9);border:1px solid var(--line);color:var(--ink);
+    font-family:var(--bn);font-size:15.5px;padding:12px 14px;outline:none;transition:border-color .2s, box-shadow .2s}
+  .sa-input:focus{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.4),0 0 18px rgba(34,211,238,.15)}
+  .sa-input::placeholder{color:var(--faint)}
+  .sa-talk{flex:none;padding:0 16px;cursor:pointer;font-family:var(--bn);font-weight:700;font-size:15px;
+    border:1px solid var(--line-strong);background:rgba(34,211,238,.08);color:var(--cyan-hot);transition:all .2s;
+    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+  .sa-talk:hover{background:rgba(34,211,238,.18);box-shadow:0 0 14px rgba(34,211,238,.3)}
+  .sa-talk.listening{border-color:var(--rose);color:#fecdd3;background:rgba(251,113,133,.16);animation:blink 1s infinite}
+  .sa-talk:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .sa-voice-note{margin-top:8px;font-family:var(--bn);font-size:12.5px;color:var(--faint);line-height:1.55}
+  .sa-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:stretch}
+  .sa-run{flex:1;min-width:160px;padding:15px 14px;cursor:pointer;
+    font-family:var(--bn);font-weight:700;font-size:17px;color:#03222b;
+    background:linear-gradient(90deg,var(--cyan),#7ce7ff);border:1px solid var(--cyan-hot);
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+    box-shadow:0 0 22px rgba(63,210,255,.35);transition:all .2s}
+  .sa-run:hover{box-shadow:0 0 32px rgba(63,210,255,.55)}
+  .sa-run:active{transform:scale(.985)}
+  .sa-run:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .screen-agent.live-mode .sa-run{color:#2a060d;background:linear-gradient(90deg,#fb7185,#fda4af);border-color:#fecdd3;box-shadow:0 0 22px rgba(251,113,133,.4)}
+  .sa-stop{flex:1;min-width:150px;padding:15px 14px;cursor:pointer;
+    font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:.14em;color:#fff;
+    background:linear-gradient(180deg,#e11d48,#9f1239);border:2px solid #fb7185;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+    box-shadow:0 0 24px rgba(225,29,72,.45);transition:all .2s}
+  .sa-stop:hover{box-shadow:0 0 36px rgba(225,29,72,.7)}
+  .sa-stop:active{transform:scale(.97)}
+  .sa-log-wrap{min-width:0}
+  .sa-log{border:1px solid var(--line);background:rgba(3,8,14,.72);padding:12px 13px;
+    height:392px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(63,210,255,.35) transparent;
+    background-image:radial-gradient(rgba(80,200,255,.05) 1px,transparent 1.4px);background-size:22px 22px;
+    display:flex;flex-direction:column;gap:9px}
+  .sa-empty{font-family:var(--bn);font-size:14px;color:var(--faint);line-height:1.6;margin:auto 0;text-align:center;padding:0 10px}
+  .sa-entry{animation:msgIn .4s both;overflow-wrap:anywhere}
+  .sa-entry .sa-who{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);margin-bottom:4px}
+  .sa-entry.cmd .sa-who{color:rgba(103,232,249,.65)}
+  .sa-entry.cmd .sa-txt{font-family:var(--bn);font-size:15px;color:var(--ink);
+    background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(34,211,238,.04));border:1px solid rgba(34,211,238,.32);padding:9px 12px}
+  .sa-entry.msg .sa-txt{font-family:var(--bn);font-size:14.5px;color:var(--ink);line-height:1.55;
+    background:rgba(13,25,43,.85);border:1px solid var(--line);border-left:2px solid var(--cyan);padding:9px 12px}
+  .sa-entry.warn .sa-txt{font-family:var(--bn);font-size:14px;color:#fde68a;line-height:1.55;
+    border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.06);padding:9px 12px}
+  .sa-entry.err .sa-txt{font-family:var(--bn);font-size:14px;color:#fecdd3;line-height:1.55;
+    border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.07);padding:9px 12px}
+  .sa-entry .steps{margin:0}
+  .sa-entry .step{align-items:flex-start}
+  .sa-entry .step .sa-step-txt{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+  .sa-entry .step .sa-step-txt small{display:block;color:var(--faint);font-size:10.5px;overflow-wrap:anywhere}
+  @media (max-width:900px){.sa-grid{grid-template-columns:1fr}.sa-log{height:340px}}
+  @media (max-width:480px){
+    .sa-cmd-row{flex-wrap:wrap}
+    .sa-talk{width:100%;padding:12px 14px}
+    .sa-run,.sa-stop{min-width:130px}
+  }
+
   /* ---------- responsive ---------- */
   @media (max-width:1120px){
     .layout{grid-template-columns:290px minmax(0,1fr)}
     .sys-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-column:1/-1;align-items:start}
   }
   @media (max-width:760px){
-    .layout{grid-template-columns:1fr}
-    .sys-col{grid-template-columns:1fr}
-    .ds-grid{grid-template-columns:1fr}
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .sys-col{grid-template-columns:minmax(0,1fr)}
+    .ds-grid{grid-template-columns:minmax(0,1fr)}
+    .panel,.layout>*,.sys-col>*{min-width:0}
+    .panel-h{flex-wrap:wrap}
     .chat-panel{min-height:560px}
     .chat-scroll{max-height:520px}
     .msg{max-width:94%}
@@ -927,6 +1020,50 @@
             <button type="button" class="btn no" id="disconnectBtn" disabled>সংযোগ ছিন্ন করো</button>
           </div>
           <p class="bridge-demo-note" id="bridgeNote">পেজ খুললেই UI নিজে localhost-এ Engine খুঁজতে থাকে। Connect মানেই এক ক্লিক — খোঁজা, pairing (PC-র স্ক্রিনে শুধু একটা "Allow") আর status sync সব UI-ই সামলায়। Engine না চললে কোনো ভুয়া CONNECTED দেখানো হবে না — status সৎভাবে OFFLINE-ই থাকবে, আর তখন পথ হলো পাশের Launcher-টা। pairing token আর session token শুধু এই ট্যাবের মেমরিতে থাকে, কোথাও সেভ হয় না।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VOICE SCREEN AGENT ===== -->
+    <section class="panel screen-agent" id="screenAgent" aria-label="Voice Screen Agent">
+      <div class="panel-h">🎙️ VOICE SCREEN AGENT <span class="sa-mode-tag" id="saModeTag">DRY-RUN</span><span class="tag">VOICE → SCREEN · CLICK / TYPE / SCROLL</span></div>
+      <div class="panel-b sa-grid">
+        <div>
+          <p class="sa-desc">মুখে বলো বা লিখে দাও — Kamla Dei তোমার <b>PC-র স্ক্রিন দেখে</b> নিজে ক্লিক, টাইপ আর স্ক্রল করে কাজটা করবে। প্রথমে <b>Dry-run</b>-এ শুধু প্ল্যানটা দেখে নাও, নিশ্চিত হলে তবেই <b>Live</b> করো।</p>
+          <div class="sa-banner" id="saBanner">⚠ আগে PC connect করা লাগবে — উপরের PC BRIDGE প্যানেল থেকে ⚡ ONE-CLICK PC CONNECT করো। connect না হলে Run চাপলেও কিছু চলবে না, ভুয়া প্ল্যানও দেখানো হবে না।</div>
+          <div class="sa-status" id="saStatus" hidden>
+            <div><span>SCREEN AGENT</span><b id="saStAvail">—</b></div>
+            <div><span>PLATFORM</span><b id="saStPlatform">—</b></div>
+            <div><span>EXECUTOR · ক্লিক/টাইপ</span><b id="saStExecutor">—</b></div>
+            <div><span>VISION · স্ক্রিন দেখা</span><b id="saStVision">—</b></div>
+          </div>
+
+          <span class="sa-label">MODE · মোড বেছে নাও</span>
+          <div class="sa-mode-row" role="group" aria-label="Screen agent mode">
+            <button type="button" class="sa-mode-btn active-dry" id="saModeDry" aria-pressed="true">🟢 Dry-run<small>শুধু প্ল্যান — স্ক্রিনে কিছুই ক্লিক হবে না</small></button>
+            <button type="button" class="sa-mode-btn" id="saModeLive" aria-pressed="false">🔴 Live<small>সত্যিই ক্লিক / টাইপ / স্ক্রল করবে</small></button>
+          </div>
+          <p class="sa-mode-note" id="saModeNote">🟢 এখন DRY-RUN মোড — কমান্ড দিলে শুধু প্ল্যান আসবে, PC-তে কিছুই নড়বে না।</p>
+
+          <label class="sa-label" for="saInput">কমান্ড · মুখে বলো অথবা লিখো</label>
+          <div class="sa-cmd-row">
+            <button type="button" class="sa-talk" id="saTalk">🎙️ বলো</button>
+            <input id="saInput" class="sa-input" type="text" placeholder="যেমন: Chrome খুলে YouTube-এ যাও" autocomplete="off" />
+          </div>
+          <p class="sa-voice-note" id="saVoiceNote">🎙️ "বলো" চেপে বাংলায় বললেই লেখাটা কমান্ড বক্সে বসে যাবে — তারপর "চালাও" চাপো। ভয়েস কাজ না করলে লিখেই চালানো যাবে।</p>
+
+          <div class="sa-actions">
+            <button type="button" class="sa-run" id="saRun">▶ চালাও (Dry-run)</button>
+            <button type="button" class="sa-stop" id="saStop">■ STOP</button>
+          </div>
+          <p class="sa-voice-note">■ STOP হলো kill switch — Live কাজ চলার মাঝে চাপলেই Engine সব থামিয়ে দেবে।</p>
+        </div>
+
+        <div class="sa-log-wrap">
+          <span class="sa-label" style="margin-top:0">ACTION LOG · প্ল্যান আর কাজের হিসাব</span>
+          <div class="sa-log" id="saLog" aria-live="polite">
+            <p class="sa-empty" id="saEmpty">এখনো কোনো কমান্ড দেওয়া হয়নি।<br />PC connect করে কমান্ড দিলে এখানে প্ল্যান, চলা ধাপ আর Engine-এর উত্তর দেখা যাবে।</p>
+          </div>
         </div>
       </div>
     </section>
@@ -2667,6 +2804,417 @@
       figWrap.dataset.anim = ch.dataset.anim;
       addLog("cy", "avatar animation → " + ch.dataset.anim);
       toast("অ্যানিমেশন মোড: " + ch.textContent);
+    });
+  });
+
+  /* ---------- voice screen agent ----------
+     Engine contract (শুধু LINK · CONNECTED থাকলেই ডাক যায় — একই ENGINE_BASE
+     আর Bearer session token, engRequest দিয়েই):
+       POST /api/screen/command {text, mode:"dry-run"|"live"}
+         → {ok, message, plan:[{action,...}], executed:[...], approval:{id, summary}|null}
+       POST /api/screen/approve {id, decision:"allow"|"deny"} → {ok, message, executed:[...]}
+       POST /api/screen/stop → {ok}
+       GET  /api/screen/status → {ok, available, platform, executor, vision}
+     OFFLINE থাকলে কোনো ডাকই যায় না, ভুয়া প্ল্যান/ফলাফলও দেখানো হয় না। */
+  var saPanel = $("#screenAgent"), saBanner = $("#saBanner"), saStatus = $("#saStatus"),
+      saStAvail = $("#saStAvail"), saStPlatform = $("#saStPlatform"),
+      saStExecutor = $("#saStExecutor"), saStVision = $("#saStVision"),
+      saModeTag = $("#saModeTag"), saModeDry = $("#saModeDry"), saModeLive = $("#saModeLive"),
+      saModeNote = $("#saModeNote"), saTalk = $("#saTalk"), saInput = $("#saInput"),
+      saVoiceNote = $("#saVoiceNote"), saRun = $("#saRun"), saStop = $("#saStop"),
+      saLog = $("#saLog"), saEmpty = $("#saEmpty");
+  var saMode = "dry-run", saBusy = false, saApproval = null, saWasLinked = false, saStatusAt = 0;
+
+  function saScroll(){ saLog.scrollTop = saLog.scrollHeight; }
+  function saEntry(kind, who, text){
+    if(saEmpty && saEmpty.parentNode) saEmpty.parentNode.removeChild(saEmpty);
+    var d = document.createElement("div");
+    d.className = "sa-entry " + kind;
+    var w = document.createElement("div"); w.className = "sa-who"; w.textContent = who + " · " + nowT();
+    var t = document.createElement("div"); t.className = "sa-txt"; t.textContent = text;
+    d.appendChild(w); d.appendChild(t);
+    saLog.appendChild(d); saScroll();
+    return d;
+  }
+  function saStepText(step){
+    if(step === null || step === undefined) return "—";
+    if(typeof step === "string") return step;
+    if(typeof step !== "object") return String(step);
+    var action = step.action || step.type || step.name || step.tool || "step";
+    var bits = [];
+    var desc = step.description || step.summary || step.label || step.detail || step.message;
+    if(desc) bits.push(String(desc));
+    if(step.text !== undefined && step.text !== "") bits.push("“" + step.text + "”");
+    if(step.value !== undefined && step.value !== "") bits.push("“" + step.value + "”");
+    if(step.key) bits.push("key: " + step.key);
+    if(step.keys) bits.push("keys: " + (Array.isArray(step.keys) ? step.keys.join("+") : step.keys));
+    if(step.button) bits.push("button: " + step.button);
+    if(step.x !== undefined && step.y !== undefined) bits.push("(" + step.x + ", " + step.y + ")");
+    if(step.amount !== undefined) bits.push("amount: " + step.amount);
+    if(step.direction) bits.push(String(step.direction));
+    if(step.seconds !== undefined) bits.push(step.seconds + "s");
+    if(step.url) bits.push(String(step.url));
+    if(step.app) bits.push(String(step.app));
+    if(step.target) bits.push(String(step.target));
+    if(step.error) bits.push("⚠ " + step.error);
+    var main = String(action) + (bits.length ? " · " + bits.join(" · ") : "");
+    var rest = {};
+    Object.keys(step).forEach(function(k){
+      if(["action","type","name","tool","description","summary","label","detail","message","text","value","key","keys","button","x","y","amount","direction","seconds","url","app","target","error","ok","status"].indexOf(k) === -1) rest[k] = step[k];
+    });
+    var extra = Object.keys(rest).length ? JSON.stringify(rest) : "";
+    if(extra.length > 200) extra = extra.slice(0, 200) + "…";
+    return { main: main, extra: extra };
+  }
+  function saSteps(kind, who, steps){
+    if(!Array.isArray(steps) || !steps.length) return;
+    if(saEmpty && saEmpty.parentNode) saEmpty.parentNode.removeChild(saEmpty);
+    var d = document.createElement("div");
+    d.className = "sa-entry";
+    var w = document.createElement("div"); w.className = "sa-who"; w.textContent = who + " · " + nowT();
+    d.appendChild(w);
+    var box = document.createElement("div"); box.className = "steps";
+    steps.forEach(function(step, i){
+      var failed = step && typeof step === "object" && (step.ok === false || !!step.error);
+      var row = document.createElement("div");
+      row.className = "step " + (failed ? "blocked" : kind === "done" ? "done" : "");
+      var ic = document.createElement("span"); ic.className = "ic";
+      var ics = document.createElement("span");
+      ics.textContent = failed ? "✕" : kind === "done" ? "✓" : String(i + 1);
+      ic.appendChild(ics);
+      var txt = document.createElement("span"); txt.className = "sa-step-txt";
+      var st = saStepText(step);
+      if(typeof st === "string"){ txt.textContent = st; }
+      else {
+        txt.textContent = st.main;
+        if(st.extra){ var sm = document.createElement("small"); sm.textContent = st.extra; txt.appendChild(sm); }
+      }
+      row.appendChild(ic); row.appendChild(txt);
+      box.appendChild(row);
+    });
+    d.appendChild(box);
+    saLog.appendChild(d); saScroll();
+  }
+  function saFmtVal(v){
+    if(v === undefined || v === null || v === "") return "—";
+    if(v === true) return "চালু ✓";
+    if(v === false) return "বন্ধ ✕";
+    if(typeof v === "string" || typeof v === "number") return String(v);
+    if(typeof v === "object"){
+      var named = v.name || v.type || v.model || v.provider || v.backend;
+      var state = v.available !== undefined ? v.available : (v.enabled !== undefined ? v.enabled : v.ok);
+      var parts = [];
+      if(named) parts.push(String(named));
+      if(state === true) parts.push("চালু ✓");
+      else if(state === false) parts.push("বন্ধ ✕");
+      if(v.status && typeof v.status === "string") parts.push(v.status);
+      if(v.detail && typeof v.detail === "string") parts.push(v.detail);
+      if(parts.length) return parts.join(" · ");
+      var s = JSON.stringify(v);
+      return s.length > 90 ? s.slice(0, 90) + "…" : s;
+    }
+    return String(v);
+  }
+  function saSetVal(el, v){
+    el.textContent = saFmtVal(v);
+    el.classList.toggle("bad", v === false);
+    el.classList.toggle("good", v === true);
+  }
+  function saOfflineBanner(){
+    saBanner.className = "sa-banner";
+    saBanner.textContent = "⚠ আগে PC connect করা লাগবে — উপরের PC BRIDGE প্যানেল থেকে ⚡ ONE-CLICK PC CONNECT করো। connect না হলে Run চাপলেও কিছু চলবে না, ভুয়া প্ল্যানও দেখানো হবে না।";
+    saStatus.hidden = true;
+  }
+  function saFetchStatus(){
+    if(!eng.linked) return;
+    saStatusAt = Date.now();
+    engRequest("GET", "/api/screen/status", null, 5000).then(function(r){
+      if(!eng.linked) return;
+      if(r.status === 401 || r.status === 403){ sessionRejected(); return; }
+      if(r.status === 404 || r.status === 405){
+        saStatus.hidden = true;
+        saBanner.className = "sa-banner fail";
+        saBanner.textContent = "✕ PC connect আছে, কিন্তু এই Engine-এ screen agent নেই (HTTP " + r.status + ") — Engine আপডেট করে আবার চালু করতে হবে।";
+        return;
+      }
+      var j = r.json || {};
+      if(!r.ok || j.ok === false){
+        saBanner.className = "sa-banner fail";
+        saBanner.textContent = "✕ Screen agent-এর status পড়া যায়নি" + (j.message || j.error ? " — " + (j.message || j.error) : " (HTTP " + r.status + ")") + "।";
+        return;
+      }
+      saStatus.hidden = false;
+      saSetVal(saStAvail, j.available);
+      saSetVal(saStPlatform, j.platform);
+      saSetVal(saStExecutor, j.executor);
+      saSetVal(saStVision, j.vision);
+      if(j.available === false){
+        saBanner.className = "sa-banner fail";
+        saBanner.textContent = "✕ PC connect আছে, কিন্তু screen agent এখন available নয় — নিচে executor / vision-এর অবস্থা দেখো। এই অবস্থায় কমান্ড চলবে না।";
+      } else {
+        saBanner.className = "sa-banner ok";
+        saBanner.textContent = "✔ PC connect আছে — screen agent তৈরি। Dry-run-এ প্ল্যান দেখে, তারপর Live-এ চালাও।";
+      }
+    }).catch(function(){
+      if(!eng.linked) return;
+      saBanner.className = "sa-banner";
+      saBanner.textContent = "⚠ PC connect আছে, কিন্তু screen agent-এর status এখন পড়া যাচ্ছে না — Engine সাড়া দিচ্ছে কিনা দেখো।";
+    });
+  }
+  function saSyncLink(){
+    if(eng.linked !== saWasLinked){
+      saWasLinked = eng.linked;
+      if(eng.linked){
+        saEntry("msg", "SCREEN AGENT", "✔ PC connect হয়েছে — screen agent-এর status দেখা হচ্ছে…");
+        saFetchStatus();
+      } else {
+        saOfflineBanner();
+        if(saApproval) saClearApproval("PC লিংক ছিন্ন হওয়ায় approval বাতিল।");
+        saEntry("warn", "SCREEN AGENT", "⚠ PC লিংক নেই — screen agent এখন চলবে না। আগে PC BRIDGE থেকে connect করো।");
+      }
+    } else if(eng.linked && Date.now() - saStatusAt > 30000 && !saBusy){
+      saFetchStatus();
+    }
+  }
+  setInterval(saSyncLink, 800);
+
+  /* mode toggle — Dry-run default, Live চোখে পড়ার মতো লাল */
+  function saSetMode(mode){
+    saMode = mode;
+    var live = mode === "live";
+    saPanel.classList.toggle("live-mode", live);
+    saModeTag.textContent = live ? "🔴 LIVE" : "DRY-RUN";
+    saModeDry.className = "sa-mode-btn" + (live ? "" : " active-dry");
+    saModeLive.className = "sa-mode-btn" + (live ? " active-live" : "");
+    saModeDry.setAttribute("aria-pressed", live ? "false" : "true");
+    saModeLive.setAttribute("aria-pressed", live ? "true" : "false");
+    saModeNote.textContent = live
+      ? "🔴 এখন LIVE মোড — কমান্ড দিলে Engine সত্যিই তোমার PC-তে ক্লিক / টাইপ / স্ক্রল করবে। থামাতে ■ STOP।"
+      : "🟢 এখন DRY-RUN মোড — কমান্ড দিলে শুধু প্ল্যান আসবে, PC-তে কিছুই নড়বে না।";
+    saRun.textContent = live ? "▶ চালাও (LIVE)" : "▶ চালাও (Dry-run)";
+  }
+  saModeDry.addEventListener("click", function(){ saSetMode("dry-run"); });
+  saModeLive.addEventListener("click", function(){
+    saSetMode("live");
+    toast("🔴 LIVE মোড — এখন কমান্ড দিলে PC-তে সত্যিই ক্লিক/টাইপ হবে।");
+  });
+  saSetMode("dry-run");
+
+  /* push-to-talk — browser SpeechRecognition, bn-BD → en-US fallback */
+  var SaSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var saRec = null, saListening = false, saTriedEn = false;
+  function saTalkReset(){
+    saListening = false;
+    saTalk.classList.remove("listening");
+    saTalk.textContent = "🎙️ বলো";
+  }
+  function saStartTalk(lang){
+    saRec = new SaSR();
+    saRec.lang = lang;
+    saRec.interimResults = true;
+    saRec.continuous = false;
+    saRec.maxAlternatives = 1;
+    saRec.onresult = function(ev){
+      var txt = "";
+      for(var i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      if(txt) saInput.value = txt;
+    };
+    saRec.onerror = function(ev){
+      var err = ev && ev.error ? ev.error : "";
+      if((err === "language-not-supported" || err === "not-supported") && lang !== "en-US" && !saTriedEn){
+        saTriedEn = true;
+        saVoiceNote.textContent = "🎙️ এই ব্রাউজারে বাংলা (bn-BD) ভয়েস নেই — English (en-US) দিয়ে আবার শুনছি…";
+        try{ saStartTalk("en-US"); }catch(e){ saTalkReset(); }
+        return;
+      }
+      saTalkReset();
+      if(err === "not-allowed" || err === "service-not-allowed"){
+        saVoiceNote.textContent = "🎙️ মাইক্রোফোনের অনুমতি পাওয়া যায়নি — ব্রাউজারে mic allow করে আবার চেষ্টা করো, অথবা লিখে চালাও।";
+      } else if(err === "no-speech"){
+        saVoiceNote.textContent = "🎙️ কিছু শোনা যায়নি — আবার \"বলো\" চেপে কাছ থেকে বলো, অথবা লিখে চালাও।";
+      } else if(err === "network"){
+        saVoiceNote.textContent = "🎙️ ভয়েস সার্ভিসে পৌঁছানো যাচ্ছে না (ইন্টারনেট লাগে) — লিখে চালাও।";
+      } else if(err && err !== "aborted"){
+        saVoiceNote.textContent = "🎙️ ভয়েস শোনা যায়নি (" + err + ") — লিখে চালাও।";
+      }
+    };
+    saRec.onend = function(){
+      var wasListening = saListening;
+      saTalkReset();
+      if(wasListening && saInput.value.trim()){
+        saVoiceNote.textContent = "🎙️ শুনলাম — কমান্ড বক্সে বসানো আছে। ঠিক থাকলে \"চালাও\" চাপো।";
+        saInput.focus();
+      }
+    };
+    saListening = true;
+    saTalk.classList.add("listening");
+    saTalk.textContent = "🔴 শুনছি… থামাও";
+    saVoiceNote.textContent = "🎙️ শুনছি (" + lang + ") — বাংলায় বলো, শেষ হলে নিজে থেমে যাবে। মাঝপথে থামাতে আবার বোতামটা চাপো।";
+    saRec.start();
+  }
+  if(!SaSR){
+    saVoiceNote.textContent = "🎙️ এই ব্রাউজারে ভয়েস ইনপুট (SpeechRecognition) নেই — Chrome / Edge-এ খুললে মুখে বলা যাবে। এখানে কমান্ড লিখেই চালাও।";
+  }
+  saTalk.addEventListener("click", function(){
+    if(!SaSR){
+      toast("এই ব্রাউজারে ভয়েস নেই — কমান্ড লিখে চালাও।");
+      saInput.focus();
+      return;
+    }
+    if(saListening && saRec){ try{ saRec.stop(); }catch(e){} saTalkReset(); return; }
+    saTriedEn = false;
+    try{ saStartTalk("bn-BD"); }
+    catch(e){
+      saTalkReset();
+      saVoiceNote.textContent = "🎙️ ভয়েস শুরু করা যায়নি — লিখে চালাও।";
+    }
+  });
+
+  /* approval card */
+  function saClearApproval(verdict){
+    if(!saApproval) return;
+    var card = saApproval.card;
+    card.classList.add("decided");
+    var v = $(".verdict", card);
+    if(v){ v.textContent = verdict; v.style.color = "var(--amber)"; }
+    saApproval = null;
+    saRun.disabled = saBusy;
+  }
+  function saShowApproval(ap){
+    if(saEmpty && saEmpty.parentNode) saEmpty.parentNode.removeChild(saEmpty);
+    var card = document.createElement("div");
+    card.className = "approval sa-entry";
+    var h = document.createElement("h4"); h.textContent = "⚠ APPROVAL REQUIRED — অনুমতি লাগবে";
+    var p = document.createElement("p"); p.textContent = ap.summary || "Engine এই ধাপটা চালানোর আগে তোমার অনুমতি চাইছে।";
+    var row = document.createElement("div"); row.className = "row";
+    var allow = document.createElement("button"); allow.type = "button"; allow.className = "btn ok"; allow.textContent = "✓ অনুমতি দাও (Allow)";
+    var deny = document.createElement("button"); deny.type = "button"; deny.className = "btn no"; deny.textContent = "✕ না (Deny)";
+    var verdict = document.createElement("div"); verdict.className = "verdict";
+    row.appendChild(allow); row.appendChild(deny);
+    card.appendChild(h); card.appendChild(p); card.appendChild(row); card.appendChild(verdict);
+    saLog.appendChild(card); saScroll();
+    saApproval = { id: ap.id, card: card };
+    saRun.disabled = true;
+    function decide(decision){
+      if(saBusy) return;
+      if(!eng.linked){
+        saClearApproval("⚠ PC লিংক নেই — সিদ্ধান্ত Engine-এ পাঠানো যায়নি।");
+        saEntry("warn", "SCREEN AGENT", "⚠ PC connect নেই, তাই approval-এর সিদ্ধান্ত পাঠানো হয়নি। আগে connect করো।");
+        return;
+      }
+      saBusy = true; allow.disabled = true; deny.disabled = true;
+      engRequest("POST", "/api/screen/approve", { id: ap.id, decision: decision }, 120000).then(function(r){
+        saBusy = false;
+        if(r.status === 401 || r.status === 403){ saClearApproval("⚠ সেশন বাতিল — সিদ্ধান্ত পাঠানো যায়নি।"); sessionRejected(); return; }
+        var j = r.json || {};
+        saClearApproval(decision === "allow" ? "✓ অনুমতি দেওয়া হয়েছে — সিদ্ধান্ত Engine-এ গেছে।" : "✕ অনুমতি দেওয়া হয়নি — ধাপটা চলবে না।");
+        if(!r.ok || j.ok === false){
+          saEntry("err", "ENGINE", "✕ " + (j.message || j.error || ("approval পাঠানো যায়নি (HTTP " + r.status + ")")));
+        } else {
+          if(j.message) saEntry("msg", "ENGINE", j.message);
+          saSteps("done", "চলা ধাপ · EXECUTED", j.executed);
+          if(j.approval && j.approval.id !== undefined && j.approval.id !== null) saShowApproval(j.approval);
+        }
+        saFetchStatus();
+      }).catch(function(){
+        saBusy = false; allow.disabled = false; deny.disabled = false;
+        saEntry("err", "ENGINE", "✕ Engine সাড়া দিল না — সিদ্ধান্ত পৌঁছেছে কিনা জানা যায়নি। লিংক ঠিক আছে কিনা দেখে আবার চেষ্টা করো, অথবা ■ STOP চাপো।");
+        quietProbe(false);
+      });
+    }
+    allow.addEventListener("click", function(){ decide("allow"); });
+    deny.addEventListener("click", function(){ decide("deny"); });
+    addLog("warn", "screen agent · approval requested by engine");
+  }
+
+  /* run command */
+  function saRunCmd(){
+    var text = (saInput.value || "").trim();
+    if(saBusy) return;
+    if(!text){
+      toast("আগে কমান্ডটা বলো বা লিখো।");
+      saInput.focus();
+      return;
+    }
+    if(!eng.linked){
+      saEntry("cmd", "তুমি · " + (saMode === "live" ? "LIVE" : "DRY-RUN"), text);
+      saEntry("warn", "SCREEN AGENT", "⚠ PC connect করা লাগবে আগে — উপরের PC BRIDGE থেকে ⚡ ONE-CLICK PC CONNECT করো। connect ছাড়া কমান্ড চলবে না, আর ভুয়া প্ল্যানও দেখানো হচ্ছে না।");
+      toast("⚠ আগে PC connect করো — তারপর চালাও।");
+      return;
+    }
+    if(saListening && saRec){ try{ saRec.stop(); }catch(e){} saTalkReset(); }
+    saBusy = true; saRun.disabled = true;
+    saRun.textContent = "⏳ Engine ভাবছে…";
+    saEntry("cmd", "তুমি · " + (saMode === "live" ? "🔴 LIVE" : "DRY-RUN"), text);
+    addLog("cy", "screen agent · command sent (" + saMode + ")");
+    engRequest("POST", "/api/screen/command", { text: text, mode: saMode }, 180000).then(function(r){
+      saBusy = false; saSetMode(saMode);
+      if(r.status === 401 || r.status === 403){
+        saRun.disabled = false;
+        saEntry("err", "ENGINE", "✕ Engine সেশনটা আর মানছে না — PC BRIDGE থেকে আবার connect করো।");
+        sessionRejected();
+        return;
+      }
+      var j = r.json || {};
+      if(r.status === 404 || r.status === 405){
+        saRun.disabled = false;
+        saEntry("err", "ENGINE", "✕ এই Engine-এ screen agent নেই (HTTP " + r.status + ") — Engine আপডেট করে আবার চালু করতে হবে। কোনো কাজ হয়নি।");
+        saFetchStatus();
+        return;
+      }
+      if(!r.ok || j.ok === false){
+        saRun.disabled = false;
+        saEntry("err", "ENGINE", "✕ " + (j.message || j.error || ("কমান্ড চলেনি (HTTP " + r.status + ")")));
+        saSteps("plan", "প্ল্যান · PLAN", j.plan);
+        saSteps("done", "চলা ধাপ · EXECUTED", j.executed);
+        if(j.approval && j.approval.id !== undefined && j.approval.id !== null) saShowApproval(j.approval);
+        return;
+      }
+      if(j.message) saEntry("msg", "ENGINE", j.message);
+      saSteps("plan", saMode === "live" ? "প্ল্যান · PLAN" : "প্ল্যান · PLAN (Dry-run — কিছুই ক্লিক হয়নি)", j.plan);
+      saSteps("done", "চলা ধাপ · EXECUTED", j.executed);
+      if((!Array.isArray(j.plan) || !j.plan.length) && (!Array.isArray(j.executed) || !j.executed.length) && !j.message && !j.approval){
+        saEntry("warn", "ENGINE", "⚠ Engine উত্তর দিয়েছে, কিন্তু প্ল্যান বা চলা ধাপ কিছুই পাঠায়নি।");
+      }
+      if(j.approval && j.approval.id !== undefined && j.approval.id !== null) saShowApproval(j.approval);
+      else saRun.disabled = false;
+      saFetchStatus();
+    }).catch(function(){
+      saBusy = false; saSetMode(saMode); saRun.disabled = !!saApproval;
+      saEntry("err", "ENGINE", "✕ Engine সাড়া দিল না — কমান্ডটা চলেছে কিনা জানা যায়নি। PC-র স্ক্রিন দেখে নাও; দরকার হলে ■ STOP চাপো, তারপর লিংক ঠিক আছে কিনা দেখো।");
+      addLog("warn", "screen agent · command failed — engine unreachable");
+      quietProbe(false);
+    });
+  }
+  saRun.addEventListener("click", saRunCmd);
+  saInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); saRunCmd(); }
+  });
+
+  /* STOP — kill switch, সবসময় দেখা যায় */
+  saStop.addEventListener("click", function(){
+    if(saListening && saRec){ try{ saRec.stop(); }catch(e){} saTalkReset(); }
+    if(!eng.linked){
+      saEntry("warn", "■ STOP", "⚠ PC connect নেই — থামানোর মতো কিছু চলছে না। আগে PC BRIDGE থেকে connect করো।");
+      toast("PC connect নেই — থামানোর কিছু নেই।");
+      return;
+    }
+    saEntry("warn", "■ STOP", "■ STOP পাঠানো হচ্ছে — Engine-কে সব থামাতে বলা হলো…");
+    addLog("warn", "screen agent · STOP pressed");
+    engRequest("POST", "/api/screen/stop", {}, 8000).then(function(r){
+      var j = r.json || {};
+      if(r.status === 401 || r.status === 403){ sessionRejected(); return; }
+      if(!r.ok || j.ok === false){
+        saEntry("err", "ENGINE", "✕ STOP নিশ্চিত করা যায়নি" + (j.message || j.error ? " — " + (j.message || j.error) : " (HTTP " + r.status + ")") + "। PC-র স্ক্রিন নিজে দেখে নাও।");
+      } else {
+        saEntry("msg", "ENGINE", "■ থামানো হয়েছে — screen agent এখন আর কিছু করছে না।" + (j.message ? " " + j.message : ""));
+        toast("■ Screen agent থামানো হয়েছে।");
+      }
+      if(saApproval) saClearApproval("■ STOP চাপায় approval বাতিল।");
+      saFetchStatus();
+    }).catch(function(){
+      saEntry("err", "ENGINE", "✕ STOP পৌঁছেছে কিনা জানা যায়নি — Engine সাড়া দিচ্ছে না। PC-র স্ক্রিন নিজে দেখে নাও।");
+      quietProbe(false);
     });
   });
 
