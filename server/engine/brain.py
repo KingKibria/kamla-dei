@@ -78,12 +78,19 @@ class Brain:
     def configured(self):
         return bool(self.base_url and self.api_key)
 
-    def chat(self, messages, tools):
-        """One brain turn. Returns the assistant message dict."""
+    def chat(self, messages, tools=None, model_override=None):
+        """One brain turn. Returns the assistant message dict.
+
+        tools=None omits function-calling (plain chat, e.g. the screen
+        planner); model_override swaps the model for this call only
+        (e.g. a vision-capable model on the same provider/key pool).
+        """
         if not self.configured():
             raise BrainError("Brain not configured.")
-        payload = {"model": self.model, "messages": messages,
-                   "tools": tools, "max_tokens": self.max_tokens}
+        payload = {"model": model_override or self.model,
+                   "messages": messages, "max_tokens": self.max_tokens}
+        if tools:
+            payload["tools"] = tools
         req = urllib.request.Request(
             self.base_url + "/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
@@ -129,7 +136,7 @@ class PooledBrain:
         return [i for i in range(len(self.keys))
                 if self._cool.get(i, 0) <= now]
 
-    def chat(self, messages, tools):
+    def chat(self, messages, tools=None, model_override=None):
         if not self.keys:
             raise BrainError("%s: no keys configured" % self.name)
         avail = self._available()
@@ -144,7 +151,8 @@ class PooledBrain:
                           api_key=self.keys[idx], model=self.model,
                           name=self.name)
             try:
-                msg = brain.chat(messages, tools)
+                msg = brain.chat(messages, tools,
+                                 model_override=model_override)
             except BrainError as e:
                 last_err = e
                 if e.status == 429:
@@ -208,23 +216,28 @@ class RouterBrain:
         return " → ".join("%s/%s ×%d key" % (p.name, p.model, len(p.keys))
                           for p in self.providers.values()) or "demo"
 
-    def chat(self, messages, tools, heavy=False):
+    def chat(self, messages, tools=None, heavy=False, model_override=None,
+             provider=None):
         if not self.providers:
             raise BrainError("Brain not configured.")
-        order = ["xkiro", "groq"] if heavy else ["groq", "xkiro"]
+        if provider:
+            order = [provider]
+        else:
+            order = ["xkiro", "groq"] if heavy else ["groq", "xkiro"]
         last_err = None
         for name in order:
             p = self.providers.get(name)
             if not p:
                 continue
             try:
-                msg = p.chat(messages, tools)
+                msg = p.chat(messages, tools,
+                             model_override=model_override)
             except BrainError as e:
                 last_err = e
                 continue
             self.last_usage = p.last_usage
             self.last_provider = p.name
-            self.last_model = p.model
+            self.last_model = model_override or p.model
             self.last_key_no = p.last_key_no
             return msg
         raise BrainError("সব brain provider ব্যর্থ — শেষ ত্রুটি: %s"

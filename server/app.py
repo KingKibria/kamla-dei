@@ -26,7 +26,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(BASE, "web")
-DATA = os.path.join(BASE, "data")
+# KAMLA_DATA_DIR: tests/dev can isolate the DB + audit log.
+DATA = os.environ.get("KAMLA_DATA_DIR") or os.path.join(BASE, "data")
 os.makedirs(DATA, exist_ok=True)
 DB_PATH = os.path.join(DATA, "kamla.db")
 
@@ -48,6 +49,7 @@ from engine.brain import RouterBrain  # noqa: E402
 from engine.demo_brain import DemoBrain  # noqa: E402
 from engine.loop import Agent  # noqa: E402
 from engine.memory import Memory  # noqa: E402
+from engine.screen_agent import AuditLog, ScreenAgent  # noqa: E402
 
 PLANS = {
     "free":   {"name": "Free",   "price": 0,   "daily": 20,   "devices": 1},
@@ -59,6 +61,10 @@ ENGINE_VERSION = "1.3.3"
 
 # Hosted UI pairing (keyless one-click connect): pair_id -> record
 PAIRINGS = {}
+
+# Voice+screen agent (engine/screen_agent.py): instant commands +
+# vision planner behind the green/yellow/blocked safety gate.
+SCREEN = ScreenAgent(audit=AuditLog(os.path.join(DATA, "audit.log")))
 
 # ---------- secret for token signing (kept on disk, never printed) ----
 _secret_file = os.path.join(DATA, "secret.txt")
@@ -430,6 +436,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True, "pair_id": pid,
                                         "code": code, "expires_in": 120})
 
+            if p in ("/api/screen/command", "/api/screen/approve",
+                     "/api/screen/stop"):
+                suser = self._auth() or self._bridge_user(conn)
+                if not suser:
+                    return self._send(401, {"ok": False,
+                                            "error": "লগইন লাগবে"})
+                if p == "/api/screen/stop":
+                    return self._send(200, SCREEN.stop(user_id=suser["id"]))
+                if p == "/api/screen/approve":
+                    return self._send(200, SCREEN.approve(
+                        d.get("id") or "", d.get("decision") or "",
+                        user_id=suser["id"]))
+                mode = d.get("mode") if d.get("mode") in (
+                    "dry-run", "live") else "dry-run"
+                return self._send(200, SCREEN.command(
+                    d.get("text") or "", mode=mode, user_id=suser["id"]))
+
             user = self._auth()
             if not user:
                 return self._send(401, {"error": "লগইন লাগবে"})
@@ -605,6 +628,12 @@ class Handler(BaseHTTPRequestHandler):
                         if pr["status"] == "pending"
                         and time.time() - pr["ts"] <= 120]
                 return self._send(200, {"pending": pend})
+            if p == "/api/screen/status":
+                suser = self._auth() or self._bridge_user(conn)
+                if not suser:
+                    return self._send(401, {"ok": False,
+                                            "error": "লগইন লাগবে"})
+                return self._send(200, SCREEN.status())
             if p == "/api/plans":
                 return self._send(200, {"plans": PLANS})
             if p == "/api/me":

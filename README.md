@@ -9,6 +9,7 @@
 - **Token Saver + 🪙 per-task টোকেন মিটার** — প্রতিটা কাজে কত টোকেন খরচ হলো সাথে সাথে দেখা যায়
 - **লাইসেন্সিং** — KD-XXXX-XXXX-XXXX access key, প্ল্যান (Free / Pro / Family), নিজের সার্ভার থেকে বিতরণ (Play Store নয়)
 - **PC Bridge** — হোস্টেড UI থেকে লোকাল ইঞ্জিনে (127.0.0.1:8790) সংযোগের ব্যবস্থা: discovery + key-যাচাই
+- **Voice+screen agent** — "scroll down", "Chrome খোলো" জাতীয় instant কমান্ড লোকালেই; জটিল কাজে স্ক্রিনশট + vision মডেল (`KAMLA_VISION_MODEL`) প্ল্যান করে। click/scroll সবুজ (live-এ অটো), type/open/press হলুদ (আগে অনুমতি), password/payment/delete/send ব্লক। dry-run-এ কিছুই চলে না, kill switch আছে, সব অ্যাকশন `data/audit.log`-এ থাকে। API: `POST /api/screen/command|approve|stop`, `GET /api/screen/status`
 
 ## চালানো
 
